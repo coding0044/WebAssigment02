@@ -1,0 +1,7 @@
+<label class="field-label" for="major">Major</label>
+<select id="major" name="major" required>
+  <option value="" disabled <%= !student.major ? 'selected' : '' %>>Select a major</option>
+  <% majors.forEach(function(major) { %>
+    <option value="<%= major %>" <%= student.major === major ? 'selected' : '' %>><%= major %></option>
+  <% }); %>
+</select>

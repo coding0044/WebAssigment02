@@ -1,0 +1,13 @@
+<%- include('../partials/header', { title }) %>
+<section class="page-heading heading-inline"><div><p class="eyebrow">DIRECTORY</p><h1>All students</h1><p class="page-lead">Browse, filter, and manage your student records.</p></div><a class="button button-primary" href="/students/new">＋ Add student</a></section>
+<section class="panel directory-panel">
+  <form class="filter-bar" action="/students" method="GET"><div><label class="field-label" for="filter-major">Filter by major</label><select id="filter-major" name="major"><option value="">All majors</option><% majors.forEach(function(major) { %><option value="<%= major %>" <%= selectedMajor === major ? 'selected' : '' %>><%= major %></option><% }); %></select></div><button class="button button-secondary" type="submit">Apply filter</button><% if (selectedMajor) { %><a class="clear-filter" href="/students">Clear</a><% } %><span class="result-count"><strong><%= students.length %></strong> <%= students.length === 1 ? 'student' : 'students' %></span></form>
+  <% if (students.length) { %>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Age</th><th>Grade</th><th>Major</th><th class="actions-heading">Actions</th></tr></thead><tbody>
+      <% students.forEach(function(student) { %><tr><td><a class="student-name" href="/students/<%= student._id %>"><span class="avatar"><%= student.name.charAt(0).toUpperCase() %></span><span><%= student.name %><small>View student profile</small></span></a></td><td><%= student.age %></td><td><%= student.grade %></td><td><span class="tag"><%= student.major %></span></td><td><div class="row-actions"><a class="action-link" href="/students/<%= student._id %>/edit">Edit</a><form action="/students/<%= student._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this student record?')"><button class="action-link action-danger" type="submit">Delete</button></form></div></td></tr><% }); %>
+    </tbody></table></div>
+  <% } else { %>
+    <div class="empty-state"><span class="empty-icon">⌕</span><h2><%= selectedMajor ? 'No students in this major yet' : 'Your directory is ready' %></h2><p><%= selectedMajor ? 'Try another major or clear the filter.' : 'Add your first student to start building the directory.' %></p><% if (!selectedMajor) { %><a href="/students/new" class="button button-primary">Add first student</a><% } %></div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,11 @@
+<header class="topbar">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="CampusFlow home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Flow</span></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/" class="<%= title === 'Dashboard' ? 'active' : '' %>">Home</a>
+      <a href="/students/new" class="<%= title === 'Add Student' ? 'active' : '' %>">Add Student</a>
+      <a href="/students" class="<%= title === 'All Students' ? 'active' : '' %>">All Students</a>
+    </nav>
+    <div class="connection-pill <%= dbConnected ? 'is-online' : 'is-offline' %>"><span class="status-dot"></span><%= dbConnected ? 'Database connected' : 'Database offline' %></div>
+  </div>
+</header>

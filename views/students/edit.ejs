@@ -1,0 +1,4 @@
+<%- include('../partials/header', { title }) %>
+<section class="page-heading"><p class="eyebrow">UPDATE PROFILE</p><h1>Edit student</h1><p class="page-lead">Make changes to <strong><%= student.name %></strong>’s record.</p></section>
+<section class="panel form-panel"><form action="/students/<%= student._id %>?_method=PUT" method="POST"><%- include('../partials/studentForm', { student, majors, errors, submitLabel: 'Save changes' }) %></form></section>
+<%- include('../partials/footer') %>

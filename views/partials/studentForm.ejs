@@ -1,0 +1,10 @@
+<% if (errors && errors.length) { %>
+  <div class="form-errors" role="alert"><strong>Please review the following:</strong><ul><% errors.forEach(function(error) { %><li><%= error %></li><% }); %></ul></div>
+<% } %>
+<div class="form-grid">
+  <div class="form-field field-wide"><label class="field-label" for="name">Full name</label><input id="name" name="name" type="text" value="<%= student.name || '' %>" placeholder="e.g. Alex Morgan" maxlength="100" required autocomplete="name"></div>
+  <div class="form-field"><label class="field-label" for="age">Age</label><input id="age" name="age" type="number" value="<%= student.age ?? '' %>" placeholder="16–60" min="16" max="60" step="1" required></div>
+  <div class="form-field"><label class="field-label" for="grade">Grade</label><input id="grade" name="grade" type="text" value="<%= student.grade || '' %>" placeholder="e.g. A or Sophomore" maxlength="30" required></div>
+  <div class="form-field field-wide"><%- include('majorOptions', { student, majors }) %></div>
+</div>
+<div class="form-actions"><a class="button button-quiet" href="/students">Cancel</a><button class="button button-primary" type="submit"><%= submitLabel %><span aria-hidden="true">→</span></button></div>

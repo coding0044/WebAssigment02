@@ -1,0 +1,6 @@
+<% if (successMessages && successMessages.length) { %>
+  <div class="notice notice-success" role="status"><span class="notice-icon">✓</span><div><% successMessages.forEach(function(message) { %><p><%= message %></p><% }); %></div></div>
+<% } %>
+<% if (errorMessages && errorMessages.length) { %>
+  <div class="notice notice-error" role="alert"><span class="notice-icon">!</span><div><% errorMessages.forEach(function(message) { %><p><%= message %></p><% }); %></div></div>
+<% } %>

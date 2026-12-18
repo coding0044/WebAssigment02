@@ -1,0 +1,4 @@
+<%- include('../partials/header', { title }) %>
+<section class="page-heading"><p class="eyebrow">NEW PROFILE</p><h1>Add a student</h1><p class="page-lead">Enter the details below to add someone to your directory.</p></section>
+<section class="panel form-panel"><form action="/students" method="POST"><%- include('../partials/studentForm', { student, majors, errors, submitLabel: 'Create student' }) %></form></section>
+<%- include('../partials/footer') %>
