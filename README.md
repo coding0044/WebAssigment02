@@ -11,7 +11,16 @@ Student CRUD application using Express, EJS, Mongoose, and MongoDB Atlas.
 5. In Atlas, allow your development machine's IP address and create a database user with suitable privileges.
 6. Run `npm run dev` for development or `npm start` for production mode. Open http://localhost:3000.
 
-`.env.example` contains placeholders only. The checked-in `.env` is a local template and does not contain valid credentials until configured.
+`.env.example` contains placeholders only. Keep `.env` local; it is ignored by Git.
+
+## Deploy to Vercel
+
+1. Import the GitHub repository into Vercel. The included `vercel.json` routes requests to the Express serverless function.
+2. In the Vercel project settings, add `MONGODB_URI`, `SESSION_SECRET`, and `NODE_ENV` (`production`) under **Settings → Environment Variables**. Use an Atlas URI whose database name is `studentDB`; never put real credentials in `vercel.json` or `.env.example`.
+3. In MongoDB Atlas, allow network access from Vercel (for a quick test Atlas supports `0.0.0.0/0`; use a database user with a strong rotated password and least-privilege access).
+4. Redeploy after setting environment variables. Check Vercel's **Runtime Logs** if the app displays “Database unavailable”; confirm the URI is valid, credentials are URL-encoded as needed, and the Atlas network rule permits the connection.
+
+The Express app exports the application for Vercel and only opens a local listener when run directly with `npm start`/`npm run dev`.
 
 ## Features
 

@@ -12,6 +12,39 @@ const studentRoutes = require('./routes/studentRoutes');
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const sessionSecret = process.env.SESSION_SECRET;
+const isProduction = process.env.NODE_ENV === 'production';
+const mongoUri = process.env.MONGODB_URI;
+const hasPlaceholderUri = !mongoUri || /USERNAME|PASSWORD|cluster0\.example/i.test(mongoUri);
+let databaseConnection;
+
+app.set('trust proxy', 1);
+mongoose.set('strictQuery', true);
+
+if (hasPlaceholderUri) {
+  console.error('MongoDB is not configured. Set MONGODB_URI in the local .env file or deployment environment.');
+} else {
+  mongoose.connection.on('error', (error) => console.error('MongoDB connection error:', error.message));
+  mongoose.connection.on('disconnected', () => console.warn('MongoDB connection disconnected.'));
+}
+
+async function connectToDatabase() {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (hasPlaceholderUri) throw new Error('MONGODB_URI is missing or still contains placeholder values.');
+
+  if (!databaseConnection) {
+    databaseConnection = mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
+      .then(() => {
+        console.log('MongoDB Atlas Connected');
+        return mongoose.connection;
+      })
+      .catch((error) => {
+        databaseConnection = undefined;
+        console.error('MongoDB Connection Error:', error.message);
+        throw error;
+      });
+  }
+  return databaseConnection;
+}
 
 if (!sessionSecret || sessionSecret.startsWith('replace-')) {
   console.warn('SESSION_SECRET is using a placeholder. Set a secure value in .env before deployment.');
@@ -30,7 +63,7 @@ app.use(session({
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isProduction,
     maxAge: 1000 * 60 * 60 * 8
   }
 }));
@@ -40,6 +73,20 @@ app.use((req, res, next) => {
   res.locals.errorMessages = req.flash('error');
   res.locals.dbConnected = mongoose.connection.readyState === 1;
   next();
+});
+
+app.use(async (req, res, next) => {
+  try {
+    await connectToDatabase();
+    return next();
+  } catch (error) {
+    return res.status(503).render('error', {
+      title: hasPlaceholderUri ? 'Database not configured' : 'Database unavailable',
+      message: hasPlaceholderUri
+        ? 'Set MONGODB_URI in the deployment environment to connect the student database.'
+        : 'The student database could not be reached. Check the deployment environment and MongoDB Atlas network access settings.'
+    });
+  }
 });
 
 app.get('/', async (req, res) => {
@@ -73,17 +120,8 @@ app.use((error, req, res, next) => {
   res.status(500).render('error', { title: 'Something went wrong', message });
 });
 
-mongoose.set('strictQuery', true);
-const mongoUri = process.env.MONGODB_URI;
-const hasPlaceholderUri = !mongoUri || /USERNAME|PASSWORD|cluster0\.example/i.test(mongoUri);
-if (hasPlaceholderUri) {
-  console.error('MongoDB is not configured. Replace the placeholder MONGODB_URI in .env with your Atlas connection string.');
-} else {
-  mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
-    .then(() => console.log('MongoDB Atlas Connected'))
-    .catch((error) => console.error('MongoDB Connection Error:', error.message));
-  mongoose.connection.on('error', (error) => console.error('MongoDB connection error:', error.message));
-  mongoose.connection.on('disconnected', () => console.warn('MongoDB connection disconnected.'));
+if (require.main === module) {
+  app.listen(port, () => console.log(`Student Management System listening on http://localhost:${port}`));
 }
 
-app.listen(port, () => console.log(`Student Management System listening on http://localhost:${port}`));
+module.exports = app;
